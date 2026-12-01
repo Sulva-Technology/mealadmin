@@ -95,6 +95,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'Growth',
     items: [
       { name: 'Campaign Studio', href: '/campaigns', icon: 'Sparkles', roles: OPS_ROLES },
+      { name: 'Push Promotions', href: '/push-promotions', icon: 'Bell', roles: ['super_admin', 'campus_admin'] },
     ],
   },
   {

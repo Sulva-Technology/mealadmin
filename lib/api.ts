@@ -100,6 +100,14 @@ export const api = {
   // Auth convenience reads (session lives in cookies).
   getMe: () => request('/auth/me'),
 
+  // Promotional push
+  queuePushPromotion: (body: { title: string; body: string; campusId: string | null }, idempotencyKey: string) =>
+    request<ItemEnvelope<{ id: string; queuedCount: number }>>('/admin/push-promotions', {
+      method: 'POST',
+      body: JSON.stringify(body),
+      idempotencyKey,
+    }),
+
   // Current-user notifications
   getNotifications: (q?: Query) =>
     request<ListEnvelope<NotificationRecord>>(`/notifications${qs(q)}`),
