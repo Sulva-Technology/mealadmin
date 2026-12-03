@@ -22,7 +22,15 @@ const columns: Column<RiderListItem>[] = [
       </div>
     ),
   },
-  { header: 'Status', render: (r) => <StatusBadge status={r.status} /> },
+  {
+    header: 'Status',
+    render: (r) => (
+      <div className="flex flex-col items-start gap-1">
+        <StatusBadge status={r.status} />
+        {r.onboarded === false && <span className="text-xs text-muted">Awaiting onboarding</span>}
+      </div>
+    ),
+  },
   { header: 'Active', render: (r) => (r.active ? 'Yes' : 'No') },
   {
     header: 'Online',
@@ -51,7 +59,7 @@ export default function RidersPage() {
         fetch={(q) => api.getRiders(q)}
         columns={columns}
         rowKey={(r) => r.id}
-        rowHref={(r) => `/riders/${r.id}`}
+        rowHref={(r) => (r.onboarded === false ? undefined : `/riders/${r.id}`)}
         empty="No riders match these filters."
         toolbar={
           <div className="flex flex-col md:flex-row gap-3 md:items-center">

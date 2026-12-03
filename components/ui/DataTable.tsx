@@ -16,7 +16,7 @@ export function DataTable<T>({
   columns: Column<T>[];
   rows: T[];
   rowKey: (row: T) => string;
-  rowHref?: (row: T) => string;
+  rowHref?: (row: T) => string | undefined;
   /** 'fixed' spreads columns to equal widths; 'auto' sizes each to its content. */
   layout?: 'fixed' | 'auto';
 }) {

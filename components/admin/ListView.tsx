@@ -23,7 +23,7 @@ export function ListView<T>({
   fetch: (q: Query) => Promise<ListEnvelope<T>>;
   columns: Column<T>[];
   rowKey: (row: T) => string;
-  rowHref?: (row: T) => string;
+  rowHref?: (row: T) => string | undefined;
   empty: string;
   emptyAction?: ReactNode;
   toolbar?: ReactNode;

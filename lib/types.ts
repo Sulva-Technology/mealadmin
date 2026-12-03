@@ -588,7 +588,10 @@ export type UpdateMenuItemInput = Partial<CreateMenuItemInput>;
 
 export interface RiderListItem {
   id: string;
-  campusId: string;
+  /** Null for riders who signed up but have not completed onboarding. */
+  campusId: string | null;
+  /** False when the rider signed up but has no rider record yet (id is the user id). */
+  onboarded?: boolean;
   userId: string;
   displayName: string;
   phone: string | null;
