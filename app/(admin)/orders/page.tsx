@@ -15,6 +15,9 @@ import { SearchInput, FilterSelect, TextField } from '@/components/ui/Inputs';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 
+/** Orders list opens filtered to paid orders; admin can switch to "All statuses" or another. */
+const DEFAULT_STATUS = 'paid';
+
 /** Cursor-walk the orders list to exhaustion so grouping sees the full day. */
 const MAX_PAGES = 20;
 async function fetchAllOrders(params: Query): Promise<OrderListItem[]> {
@@ -50,21 +53,24 @@ export default function OrdersPage() {
   const { scopeCampusId, campuses } = useSession();
   const ref = useDispatchRef();
   const [search, setSearch] = useState('');
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState<string>(DEFAULT_STATUS);
+  const [view, setView] = useState<'active' | 'archived'>('active');
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const debounced = useDebounced(search);
   const clearFilters = () => {
     setSearch('');
-    setStatus('');
+    setStatus(DEFAULT_STATUS);
+    setView('active');
     setDate(new Date().toISOString().slice(0, 10));
   };
 
   const query = useApiQuery(
-    ['orders', scopeCampusId, status, date, debounced],
+    ['orders', scopeCampusId, view, status, date, debounced],
     () => fetchAllOrders({
       campusId: scopeCampusId ?? undefined,
-      status: status || undefined,
+      view,
+      status: view === 'archived' ? undefined : status || undefined,
       date: date || undefined,
       search: debounced || undefined,
     }),
@@ -178,15 +184,29 @@ export default function OrdersPage() {
 
   return (
     <>
-      <PageHeader title="Orders" subtitle="Investigate and administer campus orders, grouped by vendor and delivery slot." />
+      <PageHeader title="Orders" subtitle={view === 'archived' ? 'Expired orders, kept out of the main list to avoid confusion.' : 'Investigate and administer campus orders, grouped by vendor and delivery slot.'} />
 
       <div className="mb-4 flex flex-col lg:flex-row lg:items-start justify-between gap-3">
         <div className="flex flex-col md:flex-row gap-3 md:items-center flex-1">
           <SearchInput placeholder="Search order number…" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <div className="inline-flex rounded-lg border border-muted/30 p-0.5">
+            {(['active', 'archived'] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                onClick={() => setView(v)}
+                className={`px-3 py-1.5 text-sm font-medium rounded-md capitalize ${view === v ? 'bg-primary text-white' : 'text-muted hover:text-ink dark:hover:text-white'}`}
+              >
+                {v === 'archived' ? 'Archived orders' : 'Orders'}
+              </button>
+            ))}
+          </div>
+          {view === 'active' && (
           <FilterSelect value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">All statuses</option>
-            {ORDER_STATUSES.map((s) => <option key={s} value={s}>{titleize(s)}</option>)}
+            {ORDER_STATUSES.filter((s) => s !== 'expired').map((s) => <option key={s} value={s}>{titleize(s)}</option>)}
           </FilterSelect>
+          )}
           <TextField type="date" value={date} onChange={(e) => setDate(e.target.value)} className="md:w-44" />
         </div>
         <Button size="sm" variant="outline" onClick={() => query.refetch()} disabled={query.isLoading}>
@@ -197,7 +217,7 @@ export default function OrdersPage() {
       <Card className="overflow-hidden">
         <AsyncBoundary
           query={query}
-          empty="No orders match these filters."
+          empty={view === 'archived' ? 'No archived orders.' : 'No orders match these filters.'}
           emptyAction={<Button size="sm" variant="outline" onClick={clearFilters}>Clear filters</Button>}
           isEmpty={(d) => d.length === 0}
         >
