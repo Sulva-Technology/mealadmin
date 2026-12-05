@@ -15,6 +15,9 @@ import { SearchInput, FilterSelect, TextField } from '@/components/ui/Inputs';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 
+/** Orders list opens filtered to paid orders; admin can switch to "All statuses" or another. */
+const DEFAULT_STATUS = 'paid';
+
 /** Cursor-walk the orders list to exhaustion so grouping sees the full day. */
 const MAX_PAGES = 20;
 async function fetchAllOrders(params: Query): Promise<OrderListItem[]> {
@@ -50,14 +53,14 @@ export default function OrdersPage() {
   const { scopeCampusId, campuses } = useSession();
   const ref = useDispatchRef();
   const [search, setSearch] = useState('');
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState<string>(DEFAULT_STATUS);
   const [view, setView] = useState<'active' | 'archived'>('active');
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const debounced = useDebounced(search);
   const clearFilters = () => {
     setSearch('');
-    setStatus('');
+    setStatus(DEFAULT_STATUS);
     setView('active');
     setDate(new Date().toISOString().slice(0, 10));
   };
