@@ -19,7 +19,7 @@ import type {
   RefundListItem, RefundDetail, SystemHealth, WebhookEvent, WebhookDetail,
   ChatMessage,
   FeatureFlag, FeatureFlagMode, FeatureTester, FeatureTesterSubjectType,
-  RiderMapEntry, MapPoint,
+  RiderMapEntry, MapPoint, ReferralAnalytics,
 } from '@/lib/types';
 
 /** Real backend base URL. Used server-side (login + proxy route handlers). */
@@ -400,5 +400,6 @@ export const api = {
   // Analytics & audit
   getAnalytics: (q?: Query) => request<ItemEnvelope<AnalyticsData>>(`/admin/analytics${qs(q)}`),
   getAnalyticsInsights: (q?: Query) => request<ItemEnvelope<AnalyticsInsights>>(`/admin/analytics/insights${qs(q)}`),
+  getReferralAnalytics: (q?: Query) => request<ItemEnvelope<ReferralAnalytics>>(`/admin/referrals/analytics${qs(q)}`),
   getAuditLogs: (q?: Query) => request<ListEnvelope<AuditLog>>(`/admin/audit-logs${qs(q)}`),
 };

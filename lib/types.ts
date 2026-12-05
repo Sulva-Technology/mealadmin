@@ -945,3 +945,28 @@ export interface MapPoint {
   latitude: number | null;
   longitude: number | null;
 }
+
+/** One referrer and how their referred users buy. GET /admin/referrals/analytics */
+export interface ReferralAnalyticsRow {
+  referrerId: string;
+  referrerName: string | null;
+  referrerEmail: string | null;
+  referredCount: number;
+  /** Referred users with at least one paid, non-refunded order. */
+  payingReferredCount: number;
+  paidOrders: number;
+  totalSpentKobo: number;
+}
+
+export interface ReferralAnalyticsSummary {
+  referrers: number;
+  referredUsers: number;
+  payingReferredUsers: number;
+  paidOrders: number;
+  totalSpentKobo: number;
+}
+
+export interface ReferralAnalytics {
+  summary: ReferralAnalyticsSummary;
+  referrers: ReferralAnalyticsRow[];
+}
