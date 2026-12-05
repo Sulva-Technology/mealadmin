@@ -179,6 +179,8 @@ export const api = {
     post(`/admin/orders/${id}/cancel`, { reason }),
   transitionOrder: (id: string, status: string, reason?: string) =>
     post(`/admin/orders/${id}/status-transition`, { status, reason }),
+  completePickupOrder: (id: string, reason: string) =>
+    post(`/admin/orders/${id}/pickup-handover`, { reason }),
 
   // Payments / reconciliation
   getPayments: (q?: Query) => request<ListEnvelope<PaymentListItem>>(`/admin/payments${qs(q)}`),

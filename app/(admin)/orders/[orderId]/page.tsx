@@ -41,6 +41,8 @@ export default function OrderDetailPage() {
   const [supportNote, setSupportNote] = useState('');
   const [escalateOpen, setEscalateOpen] = useState(false);
   const [escalateReason, setEscalateReason] = useState('');
+  const [pickupOpen, setPickupOpen] = useState(false);
+  const [pickupReason, setPickupReason] = useState('');
 
   const invalidate = [['order', orderId], ['orders']];
   const cancel = useApiAction(() => api.cancelOrder(orderId, cancelReason || undefined), {
@@ -51,6 +53,9 @@ export default function OrderDetailPage() {
   });
   const addNote = useApiAction(() => api.addOrderNote(orderId, { note: supportNote }), {
     invalidate, success: 'Internal note added.', onSuccess: () => { setNoteOpen(false); setSupportNote(''); },
+  });
+  const completePickup = useApiAction(() => api.completePickupOrder(orderId, pickupReason.trim()), {
+    invalidate, success: 'Pickup completed.', onSuccess: () => { setPickupOpen(false); setPickupReason(''); },
   });
   const escalate = useApiAction(() => api.escalateOrder(orderId, { reason: escalateReason }), {
     invalidate, success: 'Issue escalated.', onSuccess: () => { setEscalateOpen(false); setEscalateReason(''); },
@@ -78,7 +83,16 @@ export default function OrderDetailPage() {
                   <Field label="Vendor">{o.vendorDisplayName}</Field>
                   <Field label="Campus">{campusName(o.campusId)}</Field>
                   <Field label="Payment reference">{o.paymentReference ?? 'Not returned'}</Field>
-                  <Field label="Delivery Mode">{titleize(o.deliveryMode)}</Field>
+                  <Field label="Delivery Mode">
+                    {o.fulfillmentType === 'pickup' ? 'Pickup' : titleize(o.deliveryMode)}
+                  </Field>
+                  {o.fulfillmentType === 'pickup' && (
+                    <Field label="Pickup code">
+                      {o.pickupLocked
+                        ? `Locked after ${o.pickupCodeAttempts ?? 5} wrong attempts`
+                        : `${o.pickupCodeAttempts ?? 0} wrong attempts`}
+                    </Field>
+                  )}
                   <Field label="Room number">{o.roomNumber ?? 'None'}</Field>
                   <Field label="Service Date">{formatDate(o.serviceDate)}</Field>
                   <Field label="Total">{formatKobo(o.totalKobo)}</Field>
@@ -115,6 +129,11 @@ export default function OrderDetailPage() {
                   <Button className="w-full" onClick={() => { setTarget(o.orderStatus); setTransOpen(true); }}>
                     Transition Status
                   </Button>
+                  {o.fulfillmentType === 'pickup' && o.orderStatus === 'ready' && (
+                    <PermissionAction className="w-full" variant="outline" action="order.pickupHandover" onClick={() => setPickupOpen(true)}>
+                      Complete pickup (override)
+                    </PermissionAction>
+                  )}
                   <Button className="w-full" variant="danger" onClick={() => setCancelOpen(true)}>
                     Cancel Order
                   </Button>
@@ -152,6 +171,22 @@ export default function OrderDetailPage() {
             {ORDER_STATUSES.map((s) => <option key={s} value={s}>{titleize(s)}</option>)}
           </Select>
           <TextArea label="Reason (optional)" maxLength={500} value={transReason} onChange={(e) => setTransReason(e.target.value)} />
+        </div>
+      </Modal>
+
+      <Modal
+        open={pickupOpen} onClose={() => setPickupOpen(false)} title="Complete pickup (override)"
+        footer={<>
+          <Button variant="ghost" onClick={() => setPickupOpen(false)}>Back</Button>
+          <PermissionAction action="order.pickupHandover" loading={completePickup.isPending} disabled={pickupReason.trim().length < 3} onClick={() => completePickup.mutate()}>Mark as collected</PermissionAction>
+        </>}
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-muted">
+            Marks this order as handed over without the customer’s code. Use it when the code is locked or lost and
+            you have confirmed the customer collected their food. The reason is recorded in the order history.
+          </p>
+          <TextArea label="Reason (required)" maxLength={500} value={pickupReason} onChange={(e) => setPickupReason(e.target.value)} />
         </div>
       </Modal>
 

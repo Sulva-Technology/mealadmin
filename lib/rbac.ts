@@ -19,6 +19,7 @@ export type AdminAction =
   | 'support.resolve'
   | 'order.transition'
   | 'order.cancel'
+  | 'order.pickupHandover'
   | 'payout.review'
   | 'payout.transfer'
   | 'wallet.adjust'
@@ -136,6 +137,7 @@ const ACTION_ROLES: Record<AdminAction, AdminRole[]> = {
   'support.resolve': SUPPORT_ROLES,
   'order.transition': OPS_ROLES,
   'order.cancel': OPS_ROLES,
+  'order.pickupHandover': OPS_ROLES,
   'payout.review': FINANCE_ROLES,
   'payout.transfer': FINANCE_ROLES,
   'wallet.adjust': FINANCE_ROLES,

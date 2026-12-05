@@ -157,7 +157,7 @@ export default function OrdersPage() {
     {
       header: 'Order',
       render: (o) => {
-        const location = ref.locationLabel(o.locationId);
+        const location = o.fulfillmentType === 'pickup' ? 'Pickup' : ref.locationLabel(o.locationId);
         return (
           <div>
             <div className="font-semibold text-ink dark:text-white">{location ?? o.orderNumber}</div>
@@ -171,7 +171,20 @@ export default function OrdersPage() {
       },
     },
     { header: 'Service Date', render: (o) => formatDate(o.serviceDate) },
-    { header: 'Mode', render: (o) => titleize(o.deliveryMode) },
+    {
+      header: 'Mode',
+      render: (o) =>
+        o.fulfillmentType === 'pickup' ? (
+          <span className="inline-flex items-center gap-1.5">
+            Pickup
+            {o.pickupLocked && (
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700">Locked</span>
+            )}
+          </span>
+        ) : (
+          titleize(o.deliveryMode)
+        ),
+    },
     { header: 'Status', render: (o) => <StatusBadge status={o.orderStatus} /> },
     { header: 'Total', align: 'right', render: (o) => <span className="font-bold">{formatKobo(o.totalKobo)}</span> },
   ];

@@ -29,6 +29,13 @@ describe('admin RBAC helpers', () => {
     expect(canPerform(readOnly, 'refund.approve')).toBe(false);
   });
 
+  it('limits the pickup handover override to ops roles', () => {
+    expect(canPerform(session('operations_admin'), 'order.pickupHandover')).toBe(true);
+    expect(canPerform(session('campus_admin'), 'order.pickupHandover')).toBe(true);
+    expect(canPerform(session('finance_admin'), 'order.pickupHandover')).toBe(false);
+    expect(canPerform(session('read_only_admin'), 'order.pickupHandover')).toBe(false);
+  });
+
   it('hides unauthorized navigation items instead of relying on route blockers only', () => {
     const support = session('support_admin');
     const labels = visibleNavGroups(support).flatMap((group) => group.items.map((item) => item.name));

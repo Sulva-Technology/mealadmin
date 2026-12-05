@@ -246,6 +246,11 @@ export interface OrderListItem {
   roomNumber?: string | null;
   orderStatus: OrderStatus;
   deliveryMode: string;
+  // 'pickup' = customer collects from the vendor. Absent on older payloads = delivery.
+  fulfillmentType?: 'delivery' | 'pickup';
+  // True once the customer has used up the 4-digit code attempts on a pickup order.
+  pickupLocked?: boolean;
+  pickupCodeAttempts?: number;
   totalKobo: number;
   currency: string;
   itemsSummary?: string;
